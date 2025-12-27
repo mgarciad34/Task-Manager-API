@@ -30,7 +30,7 @@ swaggerDocs(app)
 /* =====================
    ARCHIVOS ESTÁTICOS (WEB)
 ===================== */
-app.use(express.static(path.join(__dirname, '../public')))
+app.use(express.static(path.resolve("public")));
 
 /* =====================
    CONEXIÓN A MONGODB
