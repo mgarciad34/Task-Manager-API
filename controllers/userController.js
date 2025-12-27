@@ -7,21 +7,17 @@ module.exports = {
         try {
             const { name, email, password, rpassword } = req.body;
 
-            // Comprobar si el usuario existe
             const usuarioExiste = await User.findOne({ email });
             if (usuarioExiste) {
                 return res.status(400).json({ error: 'El email ya está registrado' });
             }
 
-            // Comprobar contraseñas
             if (password !== rpassword) {
                 return res.status(400).json({ error: 'Las contraseñas no coinciden' });
             }
 
-            // Encriptar contraseña
             const hashedPassword = await bcrypt.hash(password, 10);
 
-            // Crear usuario
             const user = await User.create({
                 name,
                 email,

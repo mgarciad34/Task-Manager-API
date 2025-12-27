@@ -1,27 +1,49 @@
 const express = require('express')
 const cors = require('cors')
 const mongoose = require('mongoose')
+const path = require('path')
+const swaggerDocs = require('./swagger')
+require('dotenv').config()
 
 const app = express()
 
-app.use(cors())       
+/* =====================
+   MIDDLEWARES
+===================== */
+app.use(cors())
 app.use(express.json())
-require('dotenv').config();
 
-
-// Conexión a MongoDB
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('MongoDB conectado'))
-    .catch(err => console.error('Error al conectar MongoDB:', err))
-
-// Rutas
+/* =====================
+   RUTAS API
+===================== */
 const taskRoutes = require('./routes/taskRoutes')
 const userRoutes = require('./routes/userRoutes')
 
-app.use('/tasks', taskRoutes)
 app.use('/auth', userRoutes)
+app.use('/tasks', taskRoutes)
 
-const PORT = process.env.PORT || 3000;
+/* =====================
+   SWAGGER
+===================== */
+swaggerDocs(app)
+
+/* =====================
+   ARCHIVOS ESTÁTICOS (WEB)
+===================== */
+app.use(express.static(path.join(__dirname, '../public')))
+
+/* =====================
+   CONEXIÓN A MONGODB
+===================== */
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => console.log('MongoDB conectado'))
+  .catch(err => console.error('Error al conectar MongoDB:', err))
+
+/* =====================
+   SERVIDOR
+===================== */
+const PORT = process.env.PORT || 3000
 app.listen(PORT, () => {
-    console.log(`Servidor iniciado en http://localhost:${PORT}`);
+  console.log(`Servidor iniciado en http://localhost:${PORT}`)
 })
