@@ -31,6 +31,10 @@ swaggerDocs(app)
    ARCHIVOS ESTÁTICOS (WEB)
 ===================== */
 app.use(express.static(path.resolve("public")));
+app.get("/docs", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "docs.html"));
+});
+
 
 /* =====================
    CONEXIÓN A MONGODB

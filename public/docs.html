@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Documentación · Task Manager API</title>
+
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #43a047;
+            --dark: #0f172a;
+            --muted: #64748b;
+            --bg: #f8fafc;
+            --border: #e5e7eb;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: system-ui, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        nav a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        h1,
+        h2,
+        h3 {
+            letter-spacing: -0.5px;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-top: 40px;
+        }
+
+        h2 {
+            margin-top: 40px;
+            font-size: 24px;
+        }
+
+        h3 {
+            margin-top: 30px;
+            font-size: 20px;
+        }
+
+        p {
+            color: var(--muted);
+            max-width: 700px;
+        }
+
+        /* API EXPLORER */
+        .endpoint-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .endpoint-method {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .method-get {
+            background: #3b82f6;
+        }
+
+        .method-post {
+            background: #22c55e;
+        }
+
+        .method-put {
+            background: #eab308;
+        }
+
+        .method-delete {
+            background: #ef4444;
+        }
+
+        .try-btn {
+            margin-top: 12px;
+            background: var(--primary);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .try-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .response-box {
+            background: #020617;
+            color: #e5e7eb;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+
+            /* NUEVO: evita que el token desborde */
+            overflow-x: auto;
+            word-break: break-all;
+            max-width: 100%;
+        }
+
+
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            margin-top: 60px;
+            padding: 40px 0;
+            background: var(--dark);
+            color: #cbd5f5;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container" style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="logo">TaskManager API</div>
+            <nav>
+                <a href="/">Inicio</a>
+                <a href="/api-docs">Swagger</a>
+                <a href="https://github.com/TU_REPO" target="_blank">GitHub</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <h1>Documentación de la API</h1>
+        <p>
+            Bienvenido al API Explorer. Aquí puedes probar todos los endpoints de la API
+            directamente desde esta página. Copia tu token JWT tras iniciar sesión y pégalo
+            en los endpoints de tareas.
+        </p>
+
+        <!-- ============================
+       AUTH
+  ============================ -->
+        <h2>🔐 Autenticación</h2>
+
+        <!-- REGISTER -->
+        <div class="endpoint-card">
+            <div class="endpoint-method method-post">POST</div> /auth/register
+            <p>Registrar un nuevo usuario</p>
+
+            <input id="reg-name" class="input-field" placeholder="Nombre">
+            <input id="reg-email" class="input-field" placeholder="Email">
+            <input id="reg-password" class="input-field" placeholder="Password" type="password">
+            <input id="reg-rpassword" class="input-field" placeholder="Repeat Password" type="password">
+
+            <button class="try-btn" onclick="tryRegister()">Probar</button>
+
+            <div id="register-response" class="response-box"></div>
+        </div>
+
+        <!-- LOGIN -->
+        <div class="endpoint-card">
+            <div class="endpoint-method method-post">POST</div> /auth/login
+            <p>Iniciar sesión y obtener un token JWT</p>
+
+            <input id="login-email" class="input-field" placeholder="Email">
+            <input id="login-password" class="input-field" placeholder="Password" type="password">
+
+            <button class="try-btn" onclick="tryLogin()">Probar</button>
+
+            <div id="login-response" class="response-box"></div>
+        </div>
+
+        <!-- ============================
+       TASKS
+  ============================ -->
+        <h2>📝 Gestión de tareas</h2>
+
+        <!-- GET TASKS -->
+        <div class="endpoint-card">
+            <div class="endpoint-method method-get">GET</div> /tasks
+            <p>Obtener todas las tareas del usuario autenticado</p>
+
+            <input id="tasks-token" class="input-field" placeholder="Token JWT">
+
+            <button class="try-btn" onclick="tryGetTasks()">Probar</button>
+
+            <div id="tasks-response" class="response-box"></div>
+        </div>
+
+        <!-- CREATE TASK -->
+        <div class="endpoint-card">
+            <div class="endpoint-method method-post">POST</div> /tasks
+            <p>Crear una nueva tarea</p>
+
+            <input id="create-token" class="input-field" placeholder="Token JWT">
+            <input id="task-title" class="input-field" placeholder="Título">
+            <input id="task-desc" class="input-field" placeholder="Descripción">
+
+            <button class="try-btn" onclick="tryCreateTask()">Probar</button>
+
+            <div id="create-task-response" class="response-box"></div>
+        </div>
+
+        <!-- UPDATE TASK -->
+        <div class="endpoint-card">
+            <div class="endpoint-method method-put">PUT</div> /tasks/{id}
+            <p>Actualizar una tarea existente</p>
+
+            <input id="update-token" class="input-field" placeholder="Token JWT">
+            <input id="update-id" class="input-field" placeholder="ID de la tarea">
+            <input id="update-title" class="input-field" placeholder="Nuevo título">
+
+            <button class="try-btn" onclick="tryUpdateTask()">Probar</button>
+
+            <div id="update-task-response" class="response-box"></div>
+        </div>
+
+        <!-- DELETE TASK -->
+        <div class="endpoint-card">
+            <div class="endpoint-method method-delete">DELETE</div> /tasks/{id}
+            <p>Eliminar una tarea</p>
+
+            <input id="delete-token" class="input-field" placeholder="Token JWT">
+            <input id="delete-id" class="input-field" placeholder="ID de la tarea">
+
+            <button class="try-btn" onclick="tryDeleteTask()">Probar</button>
+
+            <div id="delete-task-response" class="response-box"></div>
+        </div>
+
+        <h2>📘 Documentación técnica completa</h2>
+        <p>Si quieres ver todos los endpoints, parámetros y probar la API en vivo:</p>
+        <a href="/api-docs" class="try-btn" style="text-decoration:none;">Abrir Swagger</a>
+
+    </div>
+
+    <footer>
+        Documentación creada por Manuel García · Node.js · Express · MongoDB
+    </footer>
+
+    <!-- ============================
+     API EXPLORER JS
+============================ -->
+    <script>
+        async function apiRequest(method, url, body = null, token = "") {
+            const options = {
+                method,
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": token ? "Bearer " + token : ""
+                }
+            };
+
+            if (body) options.body = JSON.stringify(body);
+
+            const res = await fetch(url, options);
+            const text = await res.text();
+            return text;
+        }
+
+        async function tryRegister() {
+            const name = document.getElementById("reg-name").value;
+            const email = document.getElementById("reg-email").value;
+            const password = document.getElementById("reg-password").value;
+
+            const result = await apiRequest("POST", "/auth/register", { name, email, password });
+            document.getElementById("register-response").textContent = result;
+        }
+
+        async function tryLogin() {
+            const email = document.getElementById("login-email").value;
+            const password = document.getElementById("login-password").value;
+
+            const result = await apiRequest("POST", "/auth/login", { email, password });
+            document.getElementById("login-response").textContent = result;
+        }
+
+        async function tryGetTasks() {
+            const token = document.getElementById("tasks-token").value;
+            const result = await apiRequest("GET", "/tasks", null, token);
+            document.getElementById("tasks-response").textContent = result;
+        }
+
+        async function tryCreateTask() {
+            const token = document.getElementById("create-token").value;
+            const title = document.getElementById("task-title").value;
+            const description = document.getElementById("task-desc").value;
+
+            const result = await apiRequest("POST", "/tasks", { title, description }, token);
+            document.getElementById("create-task-response").textContent = result;
+        }
+
+        async function tryUpdateTask() {
+            const token = document.getElementById("update-token").value;
+            const id = document.getElementById("update-id").value;
+            const title = document.getElementById("update-title").value;
+
+            const result = await apiRequest("PUT", `/tasks/${id}`, { title }, token);
+            document.getElementById("update-task-response").textContent = result;
+        }
+
+        async function tryDeleteTask() {
+            const token = document.getElementById("delete-token").value;
+            const id = document.getElementById("delete-id").value;
+
+            const result = await apiRequest("DELETE", `/tasks/${id}`, null, token);
+            document.getElementById("delete-task-response").textContent = result;
+        }
+    </script>
+
+</body>
+
+</html>
